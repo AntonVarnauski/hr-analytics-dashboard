@@ -1,19 +1,33 @@
 # HR Analytics Dashboard
 
-An interactive portfolio project by [Anton Varnauski](https://www.linkedin.com/in/anton-varnauski/).
+**[Open the interactive dashboard](https://antonvarnauski.github.io/hr-analytics-dashboard/)** · [Data model](DATA_MODEL.md) · [SQL analysis](analysis.sql) · [Python pipeline](prepare.py)
 
-![Workforce metrics and monthly turnover](preview.png)
+[![HR dashboard with headcount, hires, exits and turnover](preview.png)](https://antonvarnauski.github.io/hr-analytics-dashboard/)
 
-Explore headcount, hiring and turnover across six departments and three regions in 2025. All records are synthetic and generated locally from a fixed seed.
+## Where is growth masking a retention problem?
 
-## Explore the dashboard
+The simulated company ended 2025 with **1,343 employees**, up 75. Sales moved in the opposite direction. Its 61 hires did not offset 83 exits, leaving the team 22 people smaller.
 
-Select a quarter and region, then choose a department in the table. The turnover benchmark keeps all departments in the same period and region. Select a metric to plot its monthly values or export the filtered totals as CSV.
+Sales turnover was **29.9%** versus **15.2%** company-wide. A manager could use the region and quarter filters to see where the gap is concentrated before reviewing exit reasons. These records are synthetic. Higher exit risk in Sales was deliberately modeled, and the dashboard cannot establish why people left.
 
-## Methodology
+## Explore the case
 
-- Closing headcount = opening headcount + hires − exits.
-- Period turnover = exits divided by the mean of monthly average headcounts. Each monthly average is the midpoint between opening and closing headcount. Rates are not annualized.
-- The model excludes internal transfers and rehires.
+1. Select **Turnover** and click **Sales** in the department table.
+2. Change the region or quarter. The benchmark includes all departments in that same region and period.
+3. Switch to **Exits** and compare the monthly pattern with hiring. Export CSV downloads monthly totals for the current selection.
 
-Open `index.html` in a browser to run locally. Built with HTML, CSS, JavaScript and SVG. No dependencies or build step.
+## Reproduce the analysis
+
+From the repository root, run Python 3.9+ with SQLite 3.25+ and no third-party packages.
+
+```sh
+python3 prepare.py --check
+python3 prepare.py --report FY
+python3 prepare.py --report Q2 --region EMEA > q2-emea.csv
+```
+
+[Python](prepare.py) creates employment records in memory. [SQLite](model.sql) aggregates them into 216 monthly rows. The [ranking query](analysis.sql) computes pooled benchmarks and gaps in percentage points. The browser renders interactive SVG charts from the monthly aggregates.
+
+Run `python3 prepare.py` after changing the simulation or SQL model to refresh the embedded data. Open `index.html` locally or commit the updated file to publish via GitHub Pages. The dashboard works offline.
+
+Portfolio by [Anton Varnauski](https://www.linkedin.com/in/anton-varnauski/). No employer or personal workforce data is used.
